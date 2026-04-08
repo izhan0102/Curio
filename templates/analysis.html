@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - Curio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analysis.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+            <h1 class="logo">Curio</h1>
+        </div>
+
+        <div id="loading" class="loading-section">
+            <div class="spinner"></div>
+            <p>Analyzing research...</p>
+        </div>
+
+        <div id="content" class="content-section" style="display: none;">
+            <div class="info-card">
+                <h2 id="topic-title">Research Topic</h2>
+                <div id="research-type" class="badge"></div>
+            </div>
+
+            <div id="pdf-info" class="info-card" style="display: none;">
+                <h3><i class="fa-solid fa-file-pdf"></i> PDF Information</h3>
+                <div id="pdf-details"></div>
+                <div class="summary-box">
+                    <h4>Summary</h4>
+                    <p id="pdf-summary"></p>
+                </div>
+            </div>
+
+            <div id="analysis" class="info-card" style="display: none;">
+                <h3><i class="fa-solid fa-chart-line"></i> Research Analysis</h3>
+                <div id="analysis-content" class="markdown-content"></div>
+            </div>
+
+            <div id="sources" class="info-card" style="display: none;">
+                <h3><i class="fa-solid fa-book"></i> Sources Found (<span id="source-count">0</span>)</h3>
+                <div id="sources-list"></div>
+            </div>
+
+            <div id="report" class="report-section" style="display: none;">
+                <h2><i class="fa-solid fa-file-lines"></i> Literature Review</h2>
+                <div id="report-content" class="markdown-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const analysisId = '{{ analysis_id }}';
+    </script>
+    <script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+</body>
+</html>
