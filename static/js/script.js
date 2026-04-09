@@ -1,6 +1,53 @@
 document.addEventListener('DOMContentLoaded', function() {
+    const authModal = document.getElementById('authModal');
+    const authForm = document.getElementById('authForm');
+    const switchBtn = document.getElementById('switchBtn');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const switchText = document.getElementById('switchText');
+    const nameGroup = document.getElementById('nameGroup');
+    
+    let isLogin = true;
+    
+    // Check if user is logged in
+    const isLoggedIn = localStorage.getItem('curioLoggedIn');
+    if (isLoggedIn) {
+        authModal.style.display = 'none';
+    }
+    
+    // Switch between login and signup
+    switchBtn.addEventListener('click', function() {
+        isLogin = !isLogin;
+        
+        if (isLogin) {
+            authTitle.textContent = 'LOGIN';
+            authSubtitle.textContent = 'Access your research workspace';
+            authSubmitBtn.textContent = 'LOGIN';
+            switchText.textContent = "Don't have an account?";
+            switchBtn.textContent = 'SIGN UP';
+            nameGroup.style.display = 'none';
+        } else {
+            authTitle.textContent = 'SIGN UP';
+            authSubtitle.textContent = 'Create your research account';
+            authSubmitBtn.textContent = 'SIGN UP';
+            switchText.textContent = 'Already have an account?';
+            switchBtn.textContent = 'LOGIN';
+            nameGroup.style.display = 'block';
+        }
+    });
+    
+    // Handle auth form submission
+    authForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Simulate login/signup (accept any credentials)
+        localStorage.setItem('curioLoggedIn', 'true');
+        authModal.style.display = 'none';
+    });
+    
     const uploadInput = document.getElementById('pdf-upload');
-    const uploadLabel = document.querySelector('.upload-label');
+    const uploadBox = document.querySelector('.upload-box');
     const analyzeBtn = document.querySelector('.analyze-btn');
     const searchInput = document.querySelector('.search-input');
     const toggleTypeBtn = document.getElementById('toggleType');
@@ -12,12 +59,12 @@ document.addEventListener('DOMContentLoaded', function() {
     toggleTypeBtn.addEventListener('click', function() {
         if (selectedType === 'light') {
             selectedType = 'deep';
-            typeLabel.textContent = 'Deep';
+            typeLabel.textContent = 'DEEP';
             typeIcon.className = 'fa-solid fa-brain';
             toggleTypeBtn.classList.add('deep');
         } else {
             selectedType = 'light';
-            typeLabel.textContent = 'Light';
+            typeLabel.textContent = 'LIGHT';
             typeIcon.className = 'fa-solid fa-bolt';
             toggleTypeBtn.classList.remove('deep');
         }
@@ -26,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     uploadInput.addEventListener('change', function(e) {
         if (e.target.files.length > 0) {
             const fileName = e.target.files[0].name;
-            uploadLabel.querySelector('.upload-text').textContent = fileName;
+            uploadBox.querySelector('.upload-text').textContent = fileName;
         }
     });
 
@@ -41,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Disable button during request
         analyzeBtn.disabled = true;
-        analyzeBtn.textContent = 'ANALYZING...';
+        analyzeBtn.querySelector('span').textContent = 'ANALYZING...';
 
         const formData = new FormData();
         if (topic) formData.append('topic', topic);
@@ -58,7 +105,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (response.ok) {
                 console.log('Analysis started:', data);
-                // Redirect to analysis page
                 window.location.href = data.redirect;
             } else {
                 alert('Error: ' + data.error);
@@ -68,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
             alert('Failed to connect to server');
         } finally {
             analyzeBtn.disabled = false;
-            analyzeBtn.textContent = 'ANALYZE';
+            analyzeBtn.querySelector('span').textContent = 'START ANALYSIS';
         }
     });
 

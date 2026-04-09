@@ -58,36 +58,48 @@ class GroqService:
             
             # Create condensed sources summary
             sources_summary = []
-            for i, source in enumerate(sources[:10]):
-                sources_summary.append(f"{i+1}. {source.get('title', 'Unknown')} ({source.get('year', 'N/A')}) - {source.get('abstract', '')[:150]}...")
+            for i, source in enumerate(sources[:5]):  # Reduced to 5 sources
+                sources_summary.append(f"{i+1}. {source.get('title', 'Unknown')[:80]}... ({source.get('year', 'N/A')})")
             
             sources_text = "\n".join(sources_summary)
             
             conversation_history = []
             full_report = ""
             
-            # Part 1: Introduction and Background (LONGEST SECTION)
+            # Adjust word counts based on research type
+            if research_type == 'light':
+                intro_words = "600-800"
+                intro_tokens = 1500
+                findings_words = "400-500"
+                findings_tokens = 1000
+                debates_words = "300-400"
+                debates_tokens = 800
+                future_words = "300-400"
+                future_tokens = 800
+            else:
+                intro_words = "1200-1500"
+                intro_tokens = 2500
+                findings_words = "700-900"
+                findings_tokens = 1800
+                debates_words = "500-700"
+                debates_tokens = 1500
+                future_words = "500-700"
+                future_tokens = 1500
+            
+            # Part 1: Introduction and Background
             print("Generating Part 1: Introduction and Background...")
-            part1_prompt = f"""You are an expert research analyst writing a comprehensive literature review on: "{topic}"
+            part1_prompt = f"""Write a comprehensive Introduction and Background on: "{topic}"
 
-Sources available:
-{sources_text}
-
-Write a DETAILED Introduction and Background section (800-1000 words). This should be the LONGEST and most comprehensive part.
-
-Include:
+Write {intro_words} words covering:
 - What is {topic}? (detailed explanation)
-- Why is it important?
+- Why is it important? (real-world impact and significance)
 - Historical context and evolution
 - Current state of the field
 - Key concepts and terminology
 
-Use markdown formatting:
-## INTRODUCTION
-
-## BACKGROUND
-
-Use **bold** for emphasis, bullet points with -, and proper paragraphs."""
+Use markdown with ## INTRODUCTION and ## BACKGROUND headers.
+Use <sup>[🔗](url)</sup> for citations.
+Focus on WHY this research matters and its practical implications."""
 
             conversation_history.append({"role": "user", "content": part1_prompt})
             
@@ -95,7 +107,7 @@ Use **bold** for emphasis, bullet points with -, and proper paragraphs."""
                 messages=conversation_history,
                 model=self.model,
                 temperature=0.4,
-                max_tokens=2500
+                max_tokens=intro_tokens
             )
             
             part1 = response1.choices[0].message.content
@@ -104,22 +116,17 @@ Use **bold** for emphasis, bullet points with -, and proper paragraphs."""
             
             # Part 2: Key Findings and Trends
             print("Generating Part 2: Key Findings and Trends...")
-            part2_prompt = f"""Continue the literature review. Now write the Key Findings and Research Trends sections (500-600 words).
+            part2_prompt = f"""Continue the literature review on "{topic}". Write Key Findings and Research Trends ({findings_words} words).
 
-Based on these sources:
-{sources_text}
+Cover:
+- Major discoveries and breakthroughs (explain their significance)
+- Most important contributions to the field
+- Current research directions and momentum
+- Emerging patterns and future trajectories
 
-Include:
-- Major discoveries and contributions
-- Current research directions
-- Emerging patterns
-
-Use markdown:
-## KEY FINDINGS
-
-## RESEARCH TRENDS
-
-Do NOT repeat what you already wrote in Introduction/Background."""
+Use ## KEY FINDINGS and ## RESEARCH TRENDS headers.
+Use <sup>[🔗](url)</sup> for citations.
+Focus on WHAT MATTERS MOST and why these findings are significant for the field."""
 
             conversation_history.append({"role": "user", "content": part2_prompt})
             
@@ -127,28 +134,26 @@ Do NOT repeat what you already wrote in Introduction/Background."""
                 messages=conversation_history,
                 model=self.model,
                 temperature=0.4,
-                max_tokens=1500
+                max_tokens=findings_tokens
             )
             
             part2 = response2.choices[0].message.content
             conversation_history.append({"role": "assistant", "content": part2})
             full_report += part2 + "\n\n"
             
-            # Part 3: Contradictions and Gaps
-            print("Generating Part 3: Contradictions and Research Gaps...")
-            part3_prompt = f"""Continue the literature review. Now write Contradictions and Research Gaps sections (400-500 words).
+            # Part 3: Research Gaps and Debates
+            print("Generating Part 3: Research Gaps and Debates...")
+            part3_prompt = f"""Continue the literature review on "{topic}". Write Research Gaps and Debates ({debates_words} words).
 
-Based on the sources, identify:
-- Conflicting findings (be specific about which papers disagree)
-- Underexplored areas
-- Missing research combinations
+Cover:
+- **What's Missing**: Identify specific unexplored areas, unanswered questions, and gaps in current research
+- **Ongoing Debates**: Discuss conflicting findings and different schools of thought
+- **Unresolved Questions**: Highlight what the field still needs to understand
+- **Opportunities**: Where should future research focus?
 
-Use markdown:
-## CONTRADICTIONS AND DEBATES
-
-## RESEARCH GAPS
-
-Do NOT repeat previous content."""
+Use ## RESEARCH GAPS and ## DEBATES AND CONTRADICTIONS headers.
+Use <sup>[🔗](url)</sup> for citations.
+Be specific about what's missing and why it matters."""
 
             conversation_history.append({"role": "user", "content": part3_prompt})
             
@@ -156,28 +161,26 @@ Do NOT repeat previous content."""
                 messages=conversation_history,
                 model=self.model,
                 temperature=0.4,
-                max_tokens=1200
+                max_tokens=debates_tokens
             )
             
             part3 = response3.choices[0].message.content
             conversation_history.append({"role": "assistant", "content": part3})
             full_report += part3 + "\n\n"
             
-            # Part 4: Future Directions and Conclusion
-            print("Generating Part 4: Future Directions and Conclusion...")
-            part4_prompt = f"""Complete the literature review with Future Directions and Conclusion (300-400 words).
+            # Part 4: Insights and Recommendations
+            print("Generating Part 4: Insights and Recommendations...")
+            part4_prompt = f"""Complete the literature review on "{topic}". Write Insights and Recommendations ({future_words} words).
 
-Include:
-- Promising research areas
-- Potential applications
-- Final synthesis
+Cover:
+- **Key Insights**: 3-5 most important takeaways from this research landscape
+- **Decision Guidance**: What should researchers/practitioners do with this knowledge?
+- **Future Directions**: Promising research areas and opportunities
+- **Recommended Actions**: Specific next steps for advancing the field
 
-Use markdown:
-## FUTURE DIRECTIONS
-
-## CONCLUSION
-
-Do NOT repeat previous content. Provide a strong conclusion."""
+Use ## KEY INSIGHTS, ## FUTURE DIRECTIONS, and ## CONCLUSION headers.
+Use <sup>[🔗](url)</sup> for citations.
+Provide ACTIONABLE insights and clear guidance for decision-making."""
 
             conversation_history.append({"role": "user", "content": part4_prompt})
             
@@ -185,7 +188,7 @@ Do NOT repeat previous content. Provide a strong conclusion."""
                 messages=conversation_history,
                 model=self.model,
                 temperature=0.4,
-                max_tokens=1000
+                max_tokens=future_tokens
             )
             
             part4 = response4.choices[0].message.content
@@ -213,34 +216,52 @@ Do NOT repeat previous content. Provide a strong conclusion."""
                     'source': source.get('source', 'Unknown')
                 })
             
-            prompt = f"""Analyze these {len(condensed)} research sources:
+            prompt = f"""Analyze these {len(condensed)} research sources in detail:
 
 {json.dumps(condensed, indent=2)}
 
-Provide analysis in this EXACT format:
-
-## KEY PAPERS
-List the 5 most influential papers with brief descriptions.
+Provide comprehensive analysis in this EXACT format:
 
 ## RESEARCH CLUSTERS
-Identify 3-5 main topic clusters/themes.
+Identify 4-6 main topic clusters/themes with detailed descriptions (2-3 sentences each). Explain what each cluster represents and why it's important.
 
-## CONTRADICTIONS
-List specific conflicting findings (if any patterns emerge).
+## KEY PAPERS
+List the 5-7 most influential papers with detailed descriptions (2-3 sentences each) of their specific contributions and impact. Explain WHY each paper is important.
 
-## RESEARCH GAPS
-Identify underexplored areas.
+## WHAT'S IMPORTANT
+Identify the 3-5 most critical findings, breakthroughs, or concepts that define this field. Explain why these matter and their real-world implications.
 
-Use markdown formatting. Keep it concise (400-500 words total)."""
+## WHAT'S MISSING
+Identify 3-5 significant research gaps, unexplored areas, or questions that remain unanswered. Be specific about what needs investigation.
+
+## RECOMMENDED READING PATH
+Suggest 5-7 papers to read in order, explaining why each is essential and how they build on each other. Create a learning pathway.
+
+## DEBATES AND CONTRADICTIONS
+Discuss specific conflicting findings, ongoing debates, or different approaches in the field (3-4 paragraphs). Be specific about disagreements.
+
+IMPORTANT: When mentioning specific papers or sources, use this format: <sup>[🔗](source_url)</sup>
+Example: "This paper<sup>[🔗](https://example.com/paper)</sup> presents groundbreaking findings."
+
+Use markdown formatting. Make this detailed and comprehensive (800-1000 words total)."""
             
             response = self.client.chat.completions.create(
                 messages=[{"role": "user", "content": prompt}],
                 model=self.model,
                 temperature=0.4,
-                max_tokens=1200
+                max_tokens=2500
             )
             
             return response.choices[0].message.content
         except Exception as e:
             raise Exception(f"Error analyzing sources: {str(e)}")
-
+            response = self.client.chat.completions.create(
+                messages=[{"role": "user", "content": prompt}],
+                model=self.model,
+                temperature=0.4,
+                max_tokens=2500
+            )
+            
+            return response.choices[0].message.content
+        except Exception as e:
+            raise Exception(f"Error analyzing sources: {str(e)}")

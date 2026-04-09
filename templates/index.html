@@ -8,43 +8,103 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal">
+        <div class="auth-content">
+            <h2 id="authTitle">LOGIN</h2>
+            <p id="authSubtitle">Access your research workspace</p>
+            
+            <form id="authForm">
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" placeholder="Email" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" placeholder="Password" required>
+                </div>
+                
+                <div class="input-group" id="nameGroup" style="display: none;">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" placeholder="Full Name">
+                </div>
+                
+                <button type="submit" class="auth-btn" id="authSubmitBtn">LOGIN</button>
+            </form>
+            
+            <div class="auth-switch">
+                <span id="switchText">Don't have an account?</span>
+                <button id="switchBtn" class="switch-btn">SIGN UP</button>
+            </div>
+        </div>
+    </div>
+
     <div class="container">
         <div class="logo-section">
-            <h1 class="logo">Curio</h1>
+            <h1 class="logo">CURIO</h1>
             <div class="logo-underline"></div>
             <p class="tagline">Autonomous Research Intelligence</p>
+            <p class="subtitle">Understand research landscapes in seconds, not weeks</p>
         </div>
 
         <div class="input-section">
             <div class="input-wrapper">
-                <input type="text" class="search-input" placeholder="Enter a research topic or paper title...">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" placeholder="Enter research topic or paper title">
                 <button class="toggle-type" id="toggleType">
                     <i class="fa-solid fa-bolt"></i>
-                    <span class="type-label">Light</span>
+                    <span class="type-label">LIGHT</span>
                 </button>
             </div>
             
             <div class="upload-section">
-                <span class="divider">or</span>
-                <label for="pdf-upload" class="upload-label">
-                    <i class="fa-regular fa-file-pdf"></i>
-                    <span class="upload-text">Upload PDF</span>
-                    <input type="file" id="pdf-upload" accept=".pdf" hidden>
-                </label>
+                <div class="divider-line"></div>
+                <span class="divider-text">OR</span>
+                <div class="divider-line"></div>
             </div>
 
-            <button class="analyze-btn">Start Analysis</button>
+            <label for="pdf-upload" class="upload-box">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <span class="upload-text">Drop PDF here or click to upload</span>
+                <span class="upload-hint">Analyze any research paper</span>
+                <input type="file" id="pdf-upload" accept=".pdf" hidden>
+            </label>
+
+            <button class="analyze-btn">
+                <span>START ANALYSIS</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
         </div>
 
         <div class="sources-section">
-            <p class="sources-label"><strong></strong>Powered By</strong></p>
-            <div class="sources-grid">
-                <div class="source-item">Google Scholar</div>
-                <div class="source-item">Springer</div>
-                <div class="source-item">Microsoft Academic</div>
-                <div class="source-item">arXiv</div>
+            <div class="sources-header">
+                <div class="header-line"></div>
+                <span>POWERED BY</span>
+                <div class="header-line"></div>
             </div>
-            <p class="middleware-info"><strong>Analysis engine:</strong> <span>GPT OSS</span></p>
+            <div class="sources-grid">
+                <div class="source-badge">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Google Scholar</span>
+                </div>
+                <div class="source-badge">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Springer</span>
+                </div>
+                <div class="source-badge">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>Microsoft Academic</span>
+                </div>
+                <div class="source-badge">
+                    <i class="fa-solid fa-flask"></i>
+                    <span>arXiv</span>
+                </div>
+            </div>
+            <div class="engine-info">
+                <i class="fa-solid fa-brain"></i>
+                <span>Analysis Engine: GPT-OSS</span>
+            </div>
         </div>
     </div>
 

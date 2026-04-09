@@ -6,56 +6,305 @@
     <title>Analysis - Curio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/analysis.css') }}">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <a href="/" class="back-btn">
-                <i class="fa-solid fa-arrow-left"></i> Back
-            </a>
-            <h1 class="logo">Curio</h1>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>CURIO</h2>
+            <div class="sidebar-underline"></div>
+        </div>
+        
+        <div class="sidebar-section">
+            <button class="sidebar-btn" onclick="window.location.href='/'">
+                <i class="fa-solid fa-home"></i> Home
+            </button>
         </div>
 
-        <div id="loading" class="loading-section">
-            <div class="spinner"></div>
-            <p>Analyzing research...</p>
+        <div class="sidebar-section">
+            <h4>Font Size</h4>
+            <div class="font-controls">
+                <button class="control-btn" onclick="changeFontSize(-1)">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <span id="font-size-display">16px</span>
+                <button class="control-btn" onclick="changeFontSize(1)">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
         </div>
 
-        <div id="content" class="content-section" style="display: none;">
-            <div class="info-card">
-                <h2 id="topic-title">Research Topic</h2>
-                <div id="research-type" class="badge"></div>
+        <div class="sidebar-section">
+            <h4>Font Family</h4>
+            <select id="font-select" onchange="changeFont(this.value)">
+                <option value="Work Sans">Work Sans</option>
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Courier New">Courier New</option>
+            </select>
+        </div>
+
+        <div class="sidebar-section">
+            <h4>Export</h4>
+            <button class="sidebar-btn" onclick="exportToPDF()">
+                <i class="fa-solid fa-file-pdf"></i> Export PDF
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <h4>Ask Curio</h4>
+            <div class="chat-preview" id="chatPreview" onclick="openChatModal()">
+                <i class="fa-solid fa-message"></i>
+                <span>Chat about this research</span>
+            </div>
+            <p class="chat-locked-msg" id="chatLockedMsg">Complete analysis to unlock</p>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="chat-modal">
+        <div class="chat-container">
+            <div class="chat-header">
+                <div>
+                    <h3>Chat with Curio</h3>
+                    <p>Ask questions about this research</p>
+                </div>
+                <button class="close-chat" onclick="closeChatModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message bot">
+                    <i class="fa-solid fa-brain"></i>
+                    <div class="message-content">
+                        <p>Hi! I'm Curio. Ask me anything about this research topic and I'll help you understand it better.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Ask a question about this research..." />
+                <button id="sendChatBtn" onclick="sendChatMessage()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="container">
+            <div class="header">
+                <a href="/" class="back-btn">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </a>
             </div>
 
-            <div id="pdf-info" class="info-card" style="display: none;">
-                <h3><i class="fa-solid fa-file-pdf"></i> PDF Information</h3>
-                <div id="pdf-details"></div>
-                <div class="summary-box">
-                    <h4>Summary</h4>
-                    <p id="pdf-summary"></p>
+            <div id="loading" class="loading-section">
+                <div class="spinner"></div>
+                <p id="loading-text">Analyzing research...</p>
+                <div class="agent-steps">
+                    <div class="step" id="step-1"><i class="fa-solid fa-circle-notch fa-spin"></i> Initializing AI agent...</div>
+                    <div class="step" id="step-2"><i class="fa-solid fa-circle"></i> Searching research databases...</div>
+                    <div class="step" id="step-3"><i class="fa-solid fa-circle"></i> Analyzing paper abstracts...</div>
+                    <div class="step" id="step-4"><i class="fa-solid fa-circle"></i> Identifying key themes...</div>
+                    <div class="step" id="step-5"><i class="fa-solid fa-circle"></i> Generating insights...</div>
+                    <div class="step" id="step-6"><i class="fa-solid fa-circle"></i> Writing literature review...</div>
                 </div>
             </div>
 
-            <div id="analysis" class="info-card" style="display: none;">
-                <h3><i class="fa-solid fa-chart-line"></i> Research Analysis</h3>
-                <div id="analysis-content" class="markdown-content"></div>
-            </div>
+            <div id="content" class="content-section" style="display: none;">
+                <div class="info-card">
+                    <h2 id="topic-title">Research Topic</h2>
+                    <div id="research-type" class="badge"></div>
+                </div>
 
-            <div id="sources" class="info-card" style="display: none;">
-                <h3><i class="fa-solid fa-book"></i> Sources Found (<span id="source-count">0</span>)</h3>
-                <div id="sources-list"></div>
-            </div>
+                <div id="pdf-info" class="info-card" style="display: none;">
+                    <h3><i class="fa-solid fa-file-pdf"></i> PDF Information</h3>
+                    <div id="pdf-details"></div>
+                    <div class="summary-box">
+                        <h4>Summary</h4>
+                        <p id="pdf-summary"></p>
+                    </div>
+                </div>
 
-            <div id="report" class="report-section" style="display: none;">
-                <h2><i class="fa-solid fa-file-lines"></i> Literature Review</h2>
-                <div id="report-content" class="markdown-content"></div>
+                <div id="analysis" class="info-card" style="display: none;">
+                    <h3><i class="fa-solid fa-chart-line"></i> Research Analysis</h3>
+                    <div id="analysis-content" class="markdown-content"></div>
+                </div>
+
+                <div id="graph-section" class="info-card" style="display: none;">
+                    <h3><i class="fa-solid fa-chart-area"></i> Data Visualization</h3>
+                    <div style="position: relative; height: 400px; width: 100%;">
+                        <canvas id="researchChart"></canvas>
+                    </div>
+                    <p id="graph-caption" style="text-align: center; color: #888888; font-size: 13px; margin-top: 15px;"></p>
+                </div>
+
+                <div id="report" class="report-section" style="display: none;">
+                    <h2><i class="fa-solid fa-file-lines"></i> Literature Review</h2>
+                    <div id="report-content" class="markdown-content"></div>
+                </div>
+
+                <div id="sources" class="info-card" style="display: none;">
+                    <h3><i class="fa-solid fa-book"></i> Sources (<span id="source-count">0</span>)</h3>
+                    <div id="sources-list"></div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         const analysisId = '{{ analysis_id }}';
+        
+        let currentFontSize = 16;
+        let currentTopic = '';
+        let currentResearchData = '';
+        let analysisComplete = false;
+        
+        function changeFontSize(delta) {
+            currentFontSize += delta;
+            if (currentFontSize < 12) currentFontSize = 12;
+            if (currentFontSize > 24) currentFontSize = 24;
+            
+            document.querySelector('.content-section').style.fontSize = currentFontSize + 'px';
+            document.getElementById('font-size-display').textContent = currentFontSize + 'px';
+        }
+        
+        function changeFont(fontFamily) {
+            document.querySelector('.content-section').style.fontFamily = fontFamily;
+        }
+        
+        function exportToPDF() {
+            window.print();
+        }
+        
+        function openChatModal() {
+            if (!analysisComplete) {
+                return; // Do nothing if analysis not complete
+            }
+            document.getElementById('chatModal').classList.add('active');
+            document.getElementById('chatInput').focus();
+        }
+        
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.remove('active');
+        }
+        
+        function unlockChat() {
+            analysisComplete = true;
+            const chatPreview = document.getElementById('chatPreview');
+            const chatLockedMsg = document.getElementById('chatLockedMsg');
+            
+            chatPreview.classList.remove('locked');
+            chatLockedMsg.classList.add('hidden');
+        }
+        
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const messagesContainer = document.getElementById('chatMessages');
+            const sendBtn = document.getElementById('sendChatBtn');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.innerHTML = `
+                <i class="fa-solid fa-user"></i>
+                <div class="message-content">
+                    <p>${message}</p>
+                </div>
+            `;
+            messagesContainer.appendChild(userMsg);
+            
+            // Clear input
+            input.value = '';
+            
+            // Disable send button
+            sendBtn.disabled = true;
+            
+            // Add typing indicator
+            const typingMsg = document.createElement('div');
+            typingMsg.className = 'chat-message bot';
+            typingMsg.innerHTML = `
+                <i class="fa-solid fa-brain"></i>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingMsg);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        topic: currentTopic,
+                        context: currentResearchData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Remove typing indicator
+                messagesContainer.removeChild(typingMsg);
+                
+                if (response.ok) {
+                    // Add bot response
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'chat-message bot';
+                    botMsg.innerHTML = `
+                        <i class="fa-solid fa-brain"></i>
+                        <div class="message-content">
+                            ${marked.parse(data.response)}
+                        </div>
+                    `;
+                    messagesContainer.appendChild(botMsg);
+                } else {
+                    throw new Error(data.error || 'Failed to get response');
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                messagesContainer.removeChild(typingMsg);
+                
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'chat-message bot';
+                errorMsg.innerHTML = `
+                    <i class="fa-solid fa-brain"></i>
+                    <div class="message-content">
+                        <p>Sorry, I encountered an error. Please try again.</p>
+                    </div>
+                `;
+                messagesContainer.appendChild(errorMsg);
+            } finally {
+                sendBtn.disabled = false;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+        
+        // Allow Enter key to send message
+        document.addEventListener('DOMContentLoaded', function() {
+            // Lock chat initially
+            document.getElementById('chatPreview').classList.add('locked');
+            
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+        });
     </script>
     <script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
 </body>
